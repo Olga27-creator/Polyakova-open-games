@@ -194,7 +194,7 @@ function mark(id){if(!S.completedTasks.includes(id))S.completedTasks.push(id)}
 function completeScene(id){if(!S.completedScenes.includes(id))S.completedScenes.push(id);save()}
 if(Number.isFinite(S.clockMinute))clockMinute=Math.max(55,Math.min(60,S.clockMinute));
 DIMS.CHAR_PIP_BACK=[950,1004];DIMS.SCISSORS_A=DIMS.SCISSORS_B=[1100,645];
-function resize(){let sx=innerWidth/W,sy=innerHeight/H;if(sx/sy>1.12||sx/sy<.88)sx=sy=Math.min(sx,sy);$('viewport').style.width=W*sx+'px';$('viewport').style.height=H*sy+'px';stage.style.transform=`scale(${sx},${sy})`}
+function resize(){const s=Math.min(innerWidth/W,innerHeight/H);$('viewport').style.width=W*s+'px';$('viewport').style.height=H*s+'px';stage.style.transform=`scale(${s})`}
 window.addEventListener('resize',resize);resize();
 function tag(parent,type='div',cls='',styles={},text=''){let el=document.createElement(type);if(cls)el.className=cls;Object.assign(el.style,styles);if(text)el.textContent=text;parent.append(el);return el}
 function rect(x,y,w,h){return {left:x+'px',top:y+'px',width:w+'px',height:h+'px'}}

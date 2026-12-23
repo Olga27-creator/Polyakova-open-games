@@ -88,7 +88,7 @@ for(let j=0;j<19;j++){let x=380+seed[j]*930;star(g,x,855+64*seed[j+3],6,Math.pow
  if(a.ice){g.save();g.translate(x,y);g.rotate(u*9+a.r);g.globalAlpha=v;g.fillStyle='#95eaff';g.beginPath();g.moveTo(0,-a.r*1.7);g.lineTo(a.r*.48,0);g.lineTo(-a.r*.25,a.r);g.closePath();g.fill();g.restore()}star(g,x,y,a.r*v,v,a.ice)}
  g.globalAlpha=1;g.globalCompositeOperation='source-over'
 }
-onresize=()=>{let sx=innerWidth/1672,sy=innerHeight/941,close=sx/sy>.9&&sx/sy<1.1;scale=Math.min(sx,sy);root.style.transform='translate(-50%,-50%) scale('+(close?sx:scale)+','+(close?sy:scale)+')'};onresize()
+onresize=()=>{scale=Math.min(innerWidth/1672,innerHeight/941);root.style.transform='translate(-50%,-50%) scale('+scale+')'};onresize()
 
 const gear=['lantern','cloak','rope'],G=['Lantern','Warm cloak','Rope'],sheets={gear,serve:['jar','mug','flask'],winter:['ice','logs','saucer'],kit:['hammer','silver','tile'],tools:['choc','mallow','spoon']}
 function load(n,src){return new Promise((ok,fail)=>{let i=A[n]=new Image;i.onload=ok;i.onerror=()=>fail(Error('Asset image failed: ' + n));i.src=src})}

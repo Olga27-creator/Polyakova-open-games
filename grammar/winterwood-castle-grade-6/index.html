@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Curse of Winterwood Castle</title><style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#081628;color:#fff4d0;font-family:Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff4bf;outline-offset:4px}[hidden]{display:none!important}
 #game{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#081628}
-#cover{position:fixed;inset:0;background:center/cover no-repeat;display:grid;place-items:center;isolation:isolate}
+#cover{position:fixed;inset:0;background:center/contain no-repeat;display:grid;place-items:center;isolation:isolate}
 #coverStage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--coverScale,1));transform-origin:center;overflow:hidden}
 .coverSnow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:16}.coverSnow i{position:absolute;background:white;border-radius:50%;box-shadow:0 0 7px #fff9;animation:coverDrift linear infinite}@keyframes coverDrift{from{transform:translate(0,-15px)}to{transform:translate(110px,1120px)}}
 @media(prefers-reduced-motion:reduce){.coverSnow{display:none}}
@@ -54,6 +54,24 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #coverStage #coverSound{width:54px;height:54px}
  #skip{font-size:14px;min-height:40px;padding:7px 12px}
 }
+
+/* Keep shared controls outside the chapter viewport so they cannot cover a task. */
+:root{--toolbar-height:48px;--scene-top:calc(var(--toolbar-height) + env(safe-area-inset-top,0px))}
+#questToolbar{position:fixed;z-index:40;inset:0 0 auto;height:var(--scene-top);display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));background:#081628}
+#questToolbar button{padding:5px 13px;min-height:36px;font-size:14px;white-space:nowrap}
+#questToolbar #skip{position:static}
+#questToolbar #fullscreen{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.15}
+#fullscreenIcon{position:relative;flex:none;width:15px;height:15px;border:2px solid currentColor}
+#fullscreenIcon::before,#fullscreenIcon::after{content:'';position:absolute;background:linear-gradient(#1b8c5c,#004c2b 45%,#00391e)}
+#fullscreenIcon::before{inset:-2px 3px}
+#fullscreenIcon::after{inset:3px -2px}
+#fullscreen[aria-pressed="true"] #fullscreenIcon{border:0}
+#fullscreen[aria-pressed="true"] #fullscreenIcon::before,#fullscreen[aria-pressed="true"] #fullscreenIcon::after{inset:0;background:currentColor;clip-path:polygon(25% 0,25% 25%,0 25%,0 40%,40% 40%,40% 0,60% 0,60% 40%,100% 40%,100% 25%,75% 25%,75% 0)}
+#fullscreen[aria-pressed="true"] #fullscreenIcon::after{transform:rotate(180deg)}
+#questToolbar button:hover{filter:brightness(1.13)}
+#cover{top:var(--scene-top)}
+#game{top:var(--scene-top);height:calc(100% - var(--scene-top) - env(safe-area-inset-bottom,0px))}
+#rotateHint{top:calc(var(--scene-top) + 8px)}
 </style></head><body><main id="cover"><div id="coverStage"><div class="coverSnow" id="coverSnow"></div>
 <button id="coverStart" class="coverArtBtn" type="button"><img alt="" id="coverStartArt"><span>Start</span></button>
 <button id="coverSound" type="button" aria-label="Audio"><img id="coverSoundArt" alt=""></button>
@@ -61,7 +79,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <button id="begin" class="coverArtBtn" type="submit"><img id="beginArt" alt=""><span id="beginLabel">Start</span></button><button id="guest" class="coverArtBtn" type="button"><img id="guestArt" alt=""><span>Play without saving</span></button><button id="session" type="button" hidden>Continue this session</button><button id="back" type="button">Back</button></form></div>
 <div id="audioOverlay" class="coverOverlay" hidden><section id="coverAudioPanel"><h2>Audio</h2><label><input type="checkbox" id="coverMusic" checked> Music</label><label><input type="checkbox" id="coverSfx" checked> Sound effects</label><button id="audioDone" class="coverArtBtn" type="button"><img id="audioDoneArt" alt=""><span>Done</span></button></section></div></div>
 <a id="credit" href="https://vk.ru/english_online007" target="_blank" rel="noopener noreferrer">Created by Polyakova Olga</a></main>
-<button id="skip" class="goldbtn" type="button" hidden>Skip ›</button><div id="loading" hidden><div><p id="loadingText">Loading…</p><button id="loadingRetry" class="goldbtn" hidden>Retry</button><button id="loadingHome" class="goldbtn" hidden>Main menu</button></div></div><div id="notice" hidden role="status"></div><div id="rotateHint" hidden>For a larger game, turn your phone sideways.</div>
+<div id="questToolbar"><button id="skip" class="goldbtn" type="button" hidden>Skip ›</button><button id="fullscreen" class="goldbtn" type="button" aria-pressed="false"><span id="fullscreenIcon" aria-hidden="true"></span><span id="fullscreenLabel">Full screen</span></button></div><div id="loading" hidden><div><p id="loadingText">Loading…</p><button id="loadingRetry" class="goldbtn" hidden>Retry</button><button id="loadingHome" class="goldbtn" hidden>Main menu</button></div></div><div id="notice" hidden role="status"></div><div id="rotateHint" hidden>For a larger game, turn your phone sideways.</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x)),prefix='winterwood.grade6.v1.',labels=['Prologue','Chapter 1','Chapter 2','Chapter 3','Chapter 4','Chapter 5','Chapter 6','Finale'];
@@ -117,9 +135,9 @@ async function loadChapter(){
  }catch(e){if(alive()){controller.abort();pending=null;clearTimeout(waitTimer);$('loadingText').textContent='Could not load '+labels[n]+'.';$('loadingHome').hidden=false;$('loadingRetry').hidden=false;console.error(e)}}
  finally{for(let u of freshURLs)URL.revokeObjectURL(u)}
 }
-function home(){persist();destroy();updateHint();$('skip').hidden=$('loading').hidden=true;$('cover').hidden=false;showLogin();$('session').hidden=!(record&&!profileKey);if(record&&profileKey)$('student').value=record.name;refresh()}
+function home(){persist();destroy();updateHint();$('skip').hidden=$('loading').hidden=true;$('cover').hidden=false;fitCover();showLogin();$('session').hidden=!(record&&!profileKey);if(record&&profileKey)$('student').value=record.name;refresh()}
 function next(){if(!record||!active||record.chapter===7)return;if(!record.completed.includes(record.chapter))record.completed.push(record.chapter);record.chapter++;record.done=false;loadChapter()}
-window.Winterwood={attach(win,n){if(!frame||win!==frame.contentWindow||n!==record.chapter)throw Error('Unexpected chapter');let f=frame;const valid=()=>active&&frame===f&&record.chapter===n;return {
+window.Winterwood={attach(win,n){if(!frame||win!==frame.contentWindow||n!==record.chapter)throw Error('Unexpected chapter');let f=frame;const valid=()=>active&&frame===f&&record.chapter===n;win.addEventListener('keydown',handleFullscreenEscape,true);return {
 load:()=>{if(!valid())return null;let s=record.states[n];return s?copy(s):null},
 settings:()=>copy(record.settings),
 audio:k=>{if(!valid()||n!==0)throw Error("Inactive prologue audio");return PrologueAudio.get(k)},
@@ -129,7 +147,44 @@ finish:()=>{if(valid()&&n===7){record.done=true;if(!record.completed.includes(7)
 error:msg=>{if(valid()){console.error(labels[n],msg);if(!$('loading').hidden){$('loadingText').textContent='Could not load '+labels[n]+'.';$('loadingHome').hidden=false;$('loadingRetry').hidden=false}}}
 }}};
 function refresh(){let v=$('student').value,k=profile(v);try{let r=normalize(v)?read(k):null;$('beginLabel').textContent=r?'Continue':'Start';$('status').textContent=r?(r.done?'Adventure completed':'Saved adventure · '+labels[r.chapter]):''}catch(e){$('status').textContent='Saved progress unavailable. You can play without saving.'}}
-function fitCover(){$('coverStage').style.setProperty('--coverScale',Math.min(innerWidth/1920,innerHeight/1080))}
+function fitCover(){
+ const cover=$('cover');
+ if(!cover.hidden)$('coverStage').style.setProperty('--coverScale',Math.min(cover.clientWidth/1920,cover.clientHeight/1080));
+}
+let fullscreenChanging=false;
+function syncFullscreen(){
+ const enabled=Boolean(document.fullscreenElement);
+ const button=$('fullscreen');
+ $('fullscreenLabel').textContent=enabled?'Exit full screen':'Full screen';
+ button.setAttribute('aria-pressed',String(enabled));
+}
+async function toggleFullscreen(){
+ if(fullscreenChanging)return;
+ fullscreenChanging=true;
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  else notify('Full screen is unavailable in this browser.');
+ }catch{
+  notify(document.fullscreenElement?'Press Esc to exit full screen.':'Full screen is unavailable in this browser or embedded player.');
+ }finally{
+  fullscreenChanging=false;
+  syncFullscreen();
+ }
+}
+// Chrome normally handles Escape itself. Also handle it when delivered to the game.
+function handleFullscreenEscape(event){
+ if(event.key!=='Escape'||!document.fullscreenElement)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ toggleFullscreen();
+}
+window.addEventListener('keydown',handleFullscreenEscape,true);
+$('fullscreen').addEventListener('click',toggleFullscreen);
+document.addEventListener('fullscreenchange',()=>{
+ syncFullscreen();
+ requestAnimationFrame(fitCover);
+});
 function showLogin(){$('loginOverlay').hidden=false;$('coverStart').hidden=true;refresh();if(!matchMedia('(pointer:coarse)').matches)$('student').focus()}
 function hideLogin(){$('loginOverlay').hidden=true;$('coverStart').hidden=false}
 function bootWinterwood(){$('cover').style.backgroundImage='url('+assetTokens('@@WWASSET25@@')+')';let panel=assetTokens('@@WWASSET6@@'),green=assetTokens('@@WWASSET15@@');$('login').style.backgroundImage=$('coverAudioPanel').style.backgroundImage='url('+panel+')';for(let id of ['coverStartArt','beginArt','audioDoneArt'])$(id).src=green;$('guestArt').src=assetTokens('@@WWASSET7@@');$('coverSoundArt').src=assetTokens('@@WWASSET8@@');fitCover();window.addEventListener('resize',()=>{fitCover();updateHint()});$('coverStart').onclick=()=>{PrologueAudio.cover(coverPreferences);showLogin()};$('back').onclick=()=>{PrologueAudio.stop();hideLogin()};$('coverSound').onclick=()=>{$('audioOverlay').hidden=false;$('coverStart').hidden=true;$('coverMusic').checked=coverPreferences.music??true;$('coverSfx').checked=coverPreferences.sfx??true};$('audioDone').onclick=()=>{$('audioOverlay').hidden=true;$('coverStart').hidden=false};$('coverMusic').onchange=()=>{coverPreferences.music=$('coverMusic').checked};$('coverSfx').onchange=()=>{coverPreferences.sfx=$('coverSfx').checked};for(let i=0;i<78;i++){let e=document.createElement('i'),z=i%3,r=[3,5,8][z]+Math.random()*3;e.style.cssText='left:'+Math.random()*1920+'px;top:-16px;width:'+r+'px;height:'+r+'px;opacity:'+([.45,.75,.56][z])+';animation-duration:'+([15,10,6][z]+Math.random()*4)+'s;animation-delay:'+(-Math.random()*20)+'s;filter:'+(z===2?'blur(1.7px)':'none');$('coverSnow').appendChild(e)};$('student').addEventListener('input',refresh);$('login').onsubmit=e=>{e.preventDefault();PrologueAudio.unlock();let name=$('student').value.trim();if(!name)return;let k=profile(name);try{record=read(k)||fresh(name);Object.assign(record.settings,coverPreferences);if(record.states[record.chapter]?.settings)Object.assign(record.states[record.chapter].settings,coverPreferences);if('sfx' in coverPreferences&&record.states[record.chapter]?.mute!==undefined)record.states[record.chapter].mute=!coverPreferences.sfx;profileKey=k;persist();loadChapter()}catch(e){$('status').textContent='Saving unavailable. You can play without saving.'}};$('guest').onclick=()=>{PrologueAudio.unlock();profileKey=null;record=fresh();loadChapter()};$('session').onclick=()=>{PrologueAudio.unlock();loadChapter()};$('loadingHome').onclick=home;$('loadingRetry').onclick=loadChapter;$('skip').onclick=()=>{if(!active||!record)return;if(record.chapter<7)next();else{record.states[7]={...(record.states[7]||{}),p:'end',mute:!record.settings.sfx};loadChapter()}};window.addEventListener('pagehide',()=>{persist();PrologueAudio.stop()});PrologueAudio.preload();refresh()}
