@@ -60,7 +60,7 @@ let S={phase:0,k:0,restored:0,progress:[0,[],0,0,[]],mission:[false,false,false,
 // Chapter progress remains in memory until the unified named-profile save system is connected.
 function save(){S.mute=!sound;WW.save(S)}
 function audioEnabled(){return sound}function tone(freq=660){if(!sound)return;try{ctx=ctx||new AudioContext();ctx.resume();let o=ctx.createOscillator(),v=ctx.createGain();o.connect(v);v.connect(ctx.destination);o.frequency.value=freq;v.gain.value=.055;v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.5);o.start();o.stop(ctx.currentTime+.52)}catch(e){}}
-function displayScale(w,h,bw,bh){return Math.min(w/bw,h/bh)}
+function displayScale(w,h,bw,bh){let x=w/bw,y=h/bh;if(Math.abs(x/y-1)<.07)return x+','+y;return Math.min(x,y)+','+Math.min(x,y)}
 onresize=()=>{scale=Math.min(innerWidth/1672,innerHeight/941);m.style.transform='translate(-50%,-50%) scale('+displayScale(innerWidth,innerHeight,1672,941)+')'};onresize();
 function wait(fn,ms){timers.push(setTimeout(fn,ms))}
 function tick(fn,ms){let t=setInterval(()=>{if(!paused)fn()},ms);timers.push(t);return t}
